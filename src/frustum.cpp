@@ -34,10 +34,10 @@ std::array<glm::vec4, 6> getFrustum(glm::mat4 m){
     topPlane /= glm::length(glm::vec3(topPlane));
 
     glm::vec4 nearPlane = glm::vec4( //Near plane
-        m[0][3] + m[0][2],
-        m[1][3] + m[1][2],
-        m[2][3] + m[2][2],
-        m[3][3] + m[3][2]
+        m[0][2],
+        m[1][2],
+        m[2][2],
+        m[3][2]
     );
     nearPlane /= glm::length(glm::vec3(nearPlane));
 

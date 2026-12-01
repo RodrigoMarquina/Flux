@@ -19,6 +19,7 @@
 #include "frustum.h"
 #include "chunk.h"
 #include "world.h"
+#include "projection.h"
 
 #include <iostream>
 #include <glm/gtc/matrix_transform.hpp>
@@ -254,7 +255,7 @@ int main(){
 	std::array<VkClearValue, 2> clearValues = {};
 	clearValues[0] = {0.0f, 0.0f, 0.0f, 1.0f};
 	clearValues[1] = {1.0f, 0};
-	float speed = 0.005f;
+	float speed = 8.0f; //Units per second
 	glm::vec3 eye = glm::vec3(2.0f, -2.0f, 2.0f);
 	glm::vec3 direction = glm::normalize(glm::vec3(-1.0f, 1.0f, -1.0f));
 	glm::mat4 view;
@@ -357,26 +358,27 @@ int main(){
 		lastX = currentX;
 		lastY = currentY;
 		glm::vec3 flatDirection = glm::normalize(glm::vec3(direction.x, 0.0f, direction.z));
+		const float frameTime = static_cast<float>(elapsedTime);
 		if(w == GLFW_PRESS){
-			eye += flatDirection * speed;	
+			eye += flatDirection * speed * frameTime;	
 		}
 		else if(s == GLFW_PRESS){
-			eye -= flatDirection * speed;
+			eye -= flatDirection * speed * frameTime;
 		}
 		if(a == GLFW_PRESS){
-			eye += glm::normalize(glm::cross(glm::vec3(0.0f, -1.0f, 0.0f), direction)) * speed;
+			eye += glm::normalize(glm::cross(glm::vec3(0.0f, -1.0f, 0.0f), direction)) * speed * frameTime;
 		}
 		else if(d == GLFW_PRESS){
-			eye += glm::normalize(glm::cross(direction, glm::vec3(0.0f, -1.0f, 0.0f))) * speed;
+			eye += glm::normalize(glm::cross(direction, glm::vec3(0.0f, -1.0f, 0.0f))) * speed * frameTime;
 		}
 		if(space == GLFW_PRESS){
-			eye += glm::vec3(0.0f, -1.0f, 0.0f) * speed;
+			eye += glm::vec3(0.0f, -1.0f, 0.0f) * speed * frameTime;
 		}
 		else if(shift == GLFW_PRESS){
-			eye += glm::vec3(0.0f, 1.0f, 0.0f) * speed;
+			eye += glm::vec3(0.0f, 1.0f, 0.0f) * speed * frameTime;
 		}
 		UniformBuffer ubo;
-		glm::mat4 projection = glm::perspective(glm::radians(45.0f), static_cast<float>(extent.width) / static_cast<float>(extent.height), 0.1f, 100.0f);
+		glm::mat4 projection = buildPerspective(glm::radians(45.0f), static_cast<float>(extent.width) / static_cast<float>(extent.height), 0.1f, 100.0f);
 		view = glm::lookAt(eye, eye + direction, glm::vec3(0.0f, -1.0f, 0.0f));
 		projection[1][1] *= -1;
 		ubo.Projection = projection;

@@ -11,6 +11,7 @@ find_package(Vulkan REQUIRED)
 find_package(glm REQUIRED)
 
 add_executable(Flux
+    src/projection.cpp
     src/voxel.cpp
     src/world.cpp
     src/chunk.cpp

@@ -851,6 +851,31 @@ so it would never be cleared. Tested with the bar falling 14 cells from chunk 10
 
 ---
 
+## D31 — The projection matrix is derived by hand, for Vulkan depth
+
+*2026-12-01 · Phase 2 (closed late)*
+
+`buildPerspective` (`projection.cpp`) replaces `glm::perspective`. Derived from the frustum, not copied:
+- Similar triangles give x' = x·d/z. A matrix cannot divide, so w carries the divisor and the GPU divides by it.
+- d = 1/tan(θ/2) puts the edge of the field of view at ±1. x uses d/aspect so squares stay square.
+- Depth row: copying z would give z/z = 1 for every point, so depth = A + B/z, solved for 0 at the near plane and
+  1 at the far plane.
+- The view from `glm::lookAt` looks along −z, so w = −z, A = f/(n − f), B = f·n/(n − f).
+
+Verified entry by entry against `glm::perspective`: x, y and w match; depth differs as derived.
+
+**Bug it fixed.** `glm::perspective` defaults to OpenGL depth (−1 to 1) unless told otherwise. Vulkan clips depth
+below 0, so everything closer than about 0.2 units vanished instead of 0.1. The frustum's near plane now uses the
+z row alone (0 ≤ z), matching Vulkan; the old w + z plane was OpenGL's.
+
+**Also fixed.** Camera movement was per frame, so its speed followed the frame rate (about 8 units/s at 1,600 FPS,
+under 1 on battery). It is now per second, scaled by real elapsed time, not simulated time.
+
+**Open.** The view uses up = (0, −1, 0) and the projection still flips y (`[1][1] *= -1`). Both flips should be
+understood and possibly removed together.
+
+---
+
 ## Current voxel layout
 
 | Field | Type | Bytes | Status |
