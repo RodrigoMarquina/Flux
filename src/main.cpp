@@ -22,7 +22,6 @@
 #include "projection.h"
 
 #include <iostream>
-#include <glm/gtc/matrix_transform.hpp>
 #include <vector>
 #include <chrono>
 #include <cstring>
@@ -379,8 +378,7 @@ int main(){
 		}
 		UniformBuffer ubo;
 		glm::mat4 projection = buildPerspective(glm::radians(45.0f), static_cast<float>(extent.width) / static_cast<float>(extent.height), 0.1f, 100.0f);
-		view = glm::lookAt(eye, eye + direction, glm::vec3(0.0f, -1.0f, 0.0f));
-		projection[1][1] *= -1;
+		view = buildView(eye, direction, glm::vec3(0.0f, -1.0f, 0.0f));
 		ubo.Projection = projection;
 		ubo.View = view;
 		memcpy(uniformMemoryMap, &ubo, sizeof(UniformBuffer));

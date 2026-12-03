@@ -871,8 +871,15 @@ z row alone (0 ≤ z), matching Vulkan; the old w + z plane was OpenGL's.
 **Also fixed.** Camera movement was per frame, so its speed followed the frame rate (about 8 units/s at 1,600 FPS,
 under 1 on battery). It is now per second, scaled by real elapsed time, not simulated time.
 
-**Open.** The view uses up = (0, −1, 0) and the projection still flips y (`[1][1] *= -1`). Both flips should be
-understood and possibly removed together.
+**View matrix.** `buildView` replaces `glm::lookAt`, also derived by hand: subtract `eye`, then take dot products
+with the camera's right, up and back axes, which become the matrix rows. Right is the normalized cross product of
+the direction and world up, so it fails when looking straight up; the pitch clamp prevents that. Verified entry by
+entry: all 16 match `glm::lookAt`.
+
+**The two y flips are not a double flip.** World up is (0, −1, 0) because FLUX's `j` grows downward (gravity is
++y): this makes the camera agree with the world. The projection stores −d for y because Vulkan's screen y points
+down: this makes the screen agree with Vulkan. Both are needed; removing the second turns the image upside down.
+The Vulkan flip now lives inside `buildPerspective`.
 
 ---
 
